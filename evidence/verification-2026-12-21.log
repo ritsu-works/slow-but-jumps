@@ -1,0 +1,14 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+'Kimberling.characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kimberling.monic_characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kimberling.slow_but_jumps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kimberling.beatty_hole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kimberling.countable_ratio_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Kimberling23 (175 safe declarations)
+PASS Kimberling.characterization #[propext, Classical.choice, Quot.sound]
+PASS Kimberling.monic_characterization #[propext, Classical.choice, Quot.sound]
+PASS Kimberling.slow_but_jumps #[propext, Classical.choice, Quot.sound]
+PASS Kimberling.slow_growth #[propext, Classical.choice, Quot.sound]
+PASS Kimberling.beatty_hole #[propext, Classical.choice, Quot.sound]
+PASS Kimberling.countable_ratio_cap #[propext, Classical.choice, Quot.sound]
+PASS compile and replay

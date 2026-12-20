@@ -1,0 +1,285 @@
+% Compile twice with XeLaTeX in this directory. The figure is supplied.
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=28mm,right=28mm,top=27mm,bottom=26mm,headheight=22pt,headsep=8mm,footskip=13mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,xcolor,fancyhdr,microtype}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{192E3C}
+\definecolor{teal}{HTML}{00666B}
+\definecolor{slate}{HTML}{465C67}
+\definecolor{rulegray}{HTML}{AFBFC0}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,
+ pdftitle={Slow Growth and Unavoidable Jumps in Recurrent Subsequences of Floor Sequences},
+ pdfauthor={ritsu-works},pdfsubject={Number theory. A formalized growth theorem for floor sequences.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{teal}\bfseries NUMBER THEORY\quad /\quad RESEARCH NOTE}
+\fancyhead[R]{\sffamily\footnotesize\color{slate}ritsu-works\quad 21 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{slate}Slow growth and unavoidable jumps}
+\fancyfoot[R]{\sffamily\small\bfseries\color{teal}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .45pt\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\head}[2]{\par\phantomsection\pdfbookmark[1]{#2}{s#1}%
+{\color{teal}\sffamily\bfseries\Large #1\quad #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\smallskip{\color{teal}\bfseries\sffamily\large #1\par}}
+\newcommand{\divider}{\par{\color{rulegray}\hrule height .55pt}\vspace{4pt}}
+\newcommand{\zrepo}{https://github.com/z0lw/kimberling-23/blob/3dcdfa8222dcacb7bf039f4974e475f19fb152be}
+\begin{document}
+\color{ink}
+\raggedbottom
+\linespread{1.10}\selectfont
+\pdfbookmark[0]{Slow growth and unavoidable jumps}{title}
+{\fontsize{24}{28}\selectfont\bfseries
+Slow Growth and Unavoidable Jumps\\
+in Recurrent Subsequences\\
+of Floor Sequences\par}
+\vspace{3pt}
+{\sffamily\color{slate}ritsu-works\quad\textbar\quad Preprint, version 1\quad\textbar\quad Lean 4 formalization\par}
+\vspace{6pt}
+
+{\small\textbf{Abstract.}
+We construct uncountably many slopes $r\in(3,4)$ for which recurrent
+subsequences of $(\fl{mr})_{m\ge1}$ can grow as slowly as any prescribed
+exponential bound with base greater than one. Yet every such recurrent
+subsequence has infinitely many consecutive ratios exceeding two.
+We insert short arithmetic progressions near powers of ten to obtain
+slow growth. A separation argument in the reciprocal slope shows that
+only countably many parameters can avoid the jumps. The main theorem
+is formalized in Lean 4.\par}
+\vspace{6pt}\divider
+\head{1}{Two measures of growth}
+
+Let $r>1$. We call $u=(u_n)_{n\ge0}$ a \emph{witness} for $r$ if
+$u_n=\fl{m_n r}$ for strictly increasing positive integers $m_n$ and,
+for some $k\ge1$ and fixed real coefficients $c_i$,
+\[
+             u_{n+k}=\sum_{i=0}^{k-1}c_i u_{n+i}\qquad(n\ge0).
+\]
+Only the values $u_n$ must satisfy a recurrence. Each witness is positive,
+strictly increasing and unbounded.
+
+\textbf{Theorem 1.}
+There are uncountably many $r\in(3,4)$ satisfying both of the following
+conditions.
+\begin{enumerate}
+\setlength\itemsep{3pt}\setlength\parskip{0pt}
+\item For each $s>1$ there are a witness $u$ and a constant $C>0$ such that
+      $u_n\le C s^n$ for all $n\ge0$. The witness can be chosen with a
+      monic integer recurrence.
+\item For every witness $v$ there are infinitely many $n$ such that
+      $v_{n+1}>2v_n$.
+\end{enumerate}
+The witness and the constant in the first assertion may depend on $s$.
+For example, choosing $s=1.01$ still forces infinitely many jumps even
+in the witness chosen for that bound.
+
+One way to compare the two conditions is to write
+\[
+  u_n^{1/n}=u_0^{1/n}
+     \left(\prod_{i=0}^{n-1}\frac{u_{i+1}}{u_i}\right)^{1/n}.
+\]
+The first condition controls the geometric mean of the ratios over
+long intervals starting at zero. The second concerns individual ratios.
+
+\sub{Relation to Kimberling's question}
+Kimberling's Problem 23 [1] asks which $r$ have any witness. A public
+solution [2] gives a classification and discusses how to extract a witness
+that at least doubles at each step. Here we ask whether a slope that
+admits very slow witnesses can force large jumps in \emph{every}
+witness. The construction and the obstruction use the same slope.
+\newpage
+\head{2}{Building slowly growing witnesses}
+
+\textbf{Lemma 2.} Let $T$ consist of the real numbers with decimals
+\[
+      t=0.2a_2a_3a_4\ldots,\qquad a_i\in\{7,8\}.
+\]
+For every $t\in T$, the slope $r=1/t$ lies in $(3,4)$ and has the first
+property of Theorem 1.
+
+\begin{proof}
+The extreme choices give $5/18\le t\le13/45$. For $q=10^p$ with
+$p\ge1$, the fractional part of $qt$ lies in $[7/9,8/9]$. Thus for
+$m(q)=\ceil{qt}$ we have
+\[
+ \frac{1}{9}\le m(q)-qt\le\frac{2}{9},\qquad
+ \frac{5}{13}\le m(q)r-q\le\frac45.                     \tag{1}
+\]
+In particular each power of ten has a uniform margin inside its floor
+interval.
+
+Fix $s>1$. Choose $d\ge1$ with $10<s^d$. There are positive integers
+$k,h$ with $d|kr-h|<1/5$. Indeed, partition $[0,1)$ into $M>5d$ equal
+intervals and compare the fractional parts of $0,r,\ldots,Mr$. Two lie
+in the same interval. Subtracting, with the larger index first, gives
+$k\ge1$ and an integer $h$ with $|kr-h|<1/M$. Since $r>3$, we have $h>0$.
+
+For each $0\le j<d$, (1) gives
+\[
+  0<m(q)r-q+j(kr-h)<1,\quad\text{so}\quad
+    \fl{(m(q)+jk)r}=q+jh.                              \tag{2}
+\]
+Choose a power $A=10^p$ with $p\ge1$ and $A>dh$. Concatenate the
+blocks in (2) with $q=A10^\ell$ to form
+\[
+        u_{d\ell+j}=A10^\ell+jh\qquad(\ell\ge0,\ 0\le j<d).
+                                                               \tag{3}
+\]
+Within each block the increment is $h$. The last entry is less than
+$2A10^\ell$, below the first entry of the next block. These strictly
+increasing values force the realizing indices in (2) to increase as well.
+
+Shifting by $d$ fixes $j$ and multiplies the geometric term by ten.
+Consequently
+\[
+      u_{n+2d}-11u_{n+d}+10u_n=0,\qquad
+      u_n\le 2A\,10^{\fl{n/d}}\le 2A\,s^n .
+\]
+This gives the desired witness with $C=2A$.
+\end{proof}
+
+\sub{What changes with the block length?}
+For fixed $d$, (3) places $u_n$ between $A10^{\fl{n/d}}$ and twice
+that quantity. Thus $u_n^{1/n}\to10^{1/d}$. The ratio across a block
+boundary is
+\[
+         \frac{A10^{\ell+1}}{A10^\ell+(d-1)h}\longrightarrow 10.
+\]
+Increasing $d$ brings the exponential rate arbitrarily close to one.
+This calculation describes the constructed witnesses. To treat every
+possible witness we now exclude a countable family of slopes.
+\newpage
+\head{3}{Why a uniform ratio bound is exceptional}
+
+\textbf{Lemma 3.}
+There are only countably many integer sequences satisfying some
+homogeneous linear recurrence with constant real coefficients.
+
+\begin{proof}
+Fix an order bound $k$. Suppose two such sequences agree in their first
+$2k$ terms and have monic annihilating polynomials $P,Q$ of degrees at
+most $k$ in the forward shift $E$, where $(Eu)_n=u_{n+1}$. Since
+$P(E)$ and $Q(E)$ commute, the product $P(E)Q(E)$ annihilates the
+difference. It is monic of degree at most $2k$, so the initial zero
+terms force the whole difference to vanish. Each sequence of order at
+most $k$ is therefore determined by a tuple in $\Z^{2k}$. Take the
+countable union over $k$.
+\end{proof}
+
+\textbf{Lemma 4.}
+Fix $R>1$. Only countably many $r>R+1$ admit a witness $q$ with
+$q_{n+1}\le Rq_n$ for all sufficiently large $n$.
+
+\begin{proof}
+Discarding a finite prefix preserves the recurrence. We may therefore
+assume the bound holds from the start. Fix the remaining sequence $q$
+and the first realizing index $m_0$. Put $\delta=1/(R+1)$.
+For $t=1/r<\delta$, the floor relation gives
+\[
+       0\le m_n-q_n t<t<\delta \qquad(n\ge0).            \tag{4}
+\]
+Suppose two distinct reciprocals $t,t'$ work with the same $q$ and
+$m_0$. Subtract their inequalities (4). For $x_n=q_n|t-t'|$ this gives
+\[
+         x_0<\delta,\qquad
+         \operatorname{dist}(x_n,\Z)<\delta \quad(n\ge0).
+\]
+The first inequality uses the common initial index. Since $q$ is
+unbounded, there is a first $n\ge1$ with $x_n\ge\delta$. At that step
+\[
+          \delta\le x_n\le R x_{n-1}<R\delta=1-\delta.
+\]
+Every point of this interval has distance at least $\delta$ from the
+integers, a contradiction. Thus each pair $(q,m_0)$ determines at most
+one slope. Lemma 3 gives the result.
+\end{proof}
+
+The first-crossing argument follows the separation idea in Badea,
+Devinck and Grivaux [3, Proposition 1.4]. Fixing $m_0$ allows the first
+value $q_0$ of our sequence to be arbitrary.
+
+\sub{Proof of Theorem 1}
+Distinct digit strings in Lemma 2 give distinct $t$, since at the first
+different digit the discrepancy exceeds the entire possible tail
+difference. Hence $T$ is uncountable. Every reciprocal $1/t$ with
+$t\in T$ exceeds three. By Lemma 4 with $R=2$, only countably many
+of these slopes have a witness which eventually satisfies
+$q_{n+1}\le2q_n$. Delete them. On the remaining uncountable set,
+Lemma 2 still applies and every witness exceeds the doubling bound
+infinitely often. \hfill$\square$
+
+\sub{A slope-dependent bound}
+For all but countably many $r>3$, every witness satisfies
+$\limsup_{n\to\infty} q_{n+1}/q_n\ge r-1$. Indeed, if this fails,
+choose a rational $R$ strictly between the limsup and $r-1$. The ratios
+are eventually bounded by $R$, so Lemma 4 applies. Taking the union
+over rational $R>1$ preserves countability. This deduction is separate
+from the formal statement of Theorem 1.
+\newpage
+\linespread{1}\selectfont
+\head{4}{An example and the scope of verification}
+
+At $r=18/5$, take $A=1000$, $k=5$ and $h=18$ in (3). Here $kr=h$,
+so the arithmetic blocks fit exactly. With $d=12$ the first block
+runs from $1000$ to $1198$ and the next starts at $10000$.
+
+\begin{center}
+\includegraphics[width=.975\linewidth]{blocks.pdf}
+\end{center}
+\vspace{-6pt}
+{\small\textbf{Figure 1.} Two witnesses for $r=18/5$ on a logarithmic vertical
+scale. Points show individual terms. The rate is $\lim_{n\to\infty}
+u_n^{1/n}=10^{1/d}$. Each block starts at ten times the previous
+starting value.\par}
+
+This rational slope illustrates the need for the exclusion step.
+Taking $m_n=5(n+1)$ gives another witness $u_n=18(n+1)$ with
+$u_{n+1}\le2u_n$ throughout. The slope in Figure 1 therefore fails the
+second condition of Theorem 1.
+
+\sub{Formal statement and reproducibility}
+In \code{Kimberling23.lean}, the declaration \code{Kimberling.slow\_but\_jumps}
+asserts that \code{ContrastSet} is uncountable. Its two predicates are
+\code{Slow} and \code{Jumps}. The code uses an equivalent nonzero
+shift-polynomial definition of recurrence. On a positive sequence
+the highest nonzero coefficient has positive index, so solving for its
+term gives the recurrence of Section 1.
+
+{\small
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}l@{}}
+\toprule
+\textbf{Step} & \textbf{Declarations in the Kimberling namespace}\\
+\midrule
+Arithmetic blocks & \texttt{block\_identity}, \texttt{slow\_growth}\\
+Reciprocal parameters & \texttt{digit\_family}, \texttt{digit\_slow}\\
+Countability & \texttt{reciprocal\_separation}, \texttt{countable\_ratio\_cap}\\
+Removing the exceptions & \texttt{jumps\_of\_exclusion}, \texttt{slow\_but\_jumps}\\
+\bottomrule
+\end{tabular*}\par}
+The formal proof uses wider digit bounds and a fixed reciprocal cutoff
+$0.29$ for $R=2$. Lemma 4 in its full eventual form and the illustrative
+calculations are presented here in ordinary mathematics. The archived
+Lean 4.33.1 run replayed 175 safe declarations. The main theorem uses
+only \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+
+{\small\textbf{Provenance.} At the direction of ritsu-works, OpenAI's
+ChatGPT developed the argument, Lean code and manuscript. This preprint
+makes no claim of priority or peer review.\par}
+\sub{References}
+{\small
+\newcommand{\entry}[2]{\par\hangindent=1.8em\hangafter=1\noindent\makebox[1.8em][l]{[#1]}#2\par}
+\setlength{\parskip}{3pt}
+\entry{1}{C. Kimberling. \href{https://faculty.evansville.edu/ck6/integer/unsolved.html}{Unsolved Problems and Rewards}, Problem 23, \emph{Special Numbers}.}
+\entry{2}{z0lw. \href{https://github.com/z0lw/kimberling-23/tree/3dcdfa8222dcacb7bf039f4974e475f19fb152be}{Which floor sequences contain a recurrent subsequence?}
+GitHub, revision \texttt{3dcdfa8}. See \href{\zrepo/PROOF.md}{the criterion} and \href{\zrepo/STRUCTURE.md}{the structural results}, Section 2.}
+\entry{3}{C. Badea, V. Devinck and S. Grivaux. Escaping a neighborhood along a prescribed sequence in Lie groups and Banach algebras. \href{https://arxiv.org/abs/1905.09592}{arXiv:1905.09592}, Proposition 1.4.}
+}
+\end{document}

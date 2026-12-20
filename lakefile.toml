@@ -1,0 +1,11 @@
+name = "slow_but_jumps"
+version = "1.0.0"
+defaultTargets = ["Kimberling23"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "0df444a360eaa60ab8c11dca51a86af692955474"
+
+[[lean_lib]]
+name = "Kimberling23"
